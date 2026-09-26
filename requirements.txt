@@ -1,0 +1,23 @@
+# Deep learning
+# NOTE: PyTorch is NOT listed here. Install it separately first:
+# pip install --pre torch torchvision --index-url https://download.pytorch.org/whl/nightly/cu128
+# (RTX 50-series / Blackwell sm_120 requires the CUDA 12.8 nightly build)
+
+ultralytics==8.4.43
+
+# Computer vision
+opencv-python==4.8.1.78
+Pillow
+
+# Web framework
+Flask
+
+# Data & evaluation
+numpy<2
+scikit-learn
+matplotlib
+pandas
+
+# Telegram alerts
+requests
+python-dotenv

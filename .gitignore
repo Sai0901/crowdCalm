@@ -1,0 +1,66 @@
+# ============================================
+# CrowdWatch .gitignore
+# ============================================
+
+# --- Datasets & large media ---
+datasets/
+impact_video/
+*.zip
+*.odgt
+*.mp4
+*.avi
+*.mov
+
+# --- Model weights (upload via GitHub Releases instead) ---
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# --- Training artefacts not needed in repo ---
+*.npy
+models/**/train_batch*.jpg
+models/**/labels.jpg
+models/**/val_batch*.jpg
+runs/
+
+# --- Uploads & generated output ---
+uploads/
+outputs/
+temp/
+tmp/
+scripts/static/uploads/
+scripts/static/outputs/
+
+# --- Secrets ---
+.env
+.env.local
+!.env.example
+
+# --- Old / unused scripts ---
+app_upload.py
+app_drone.py
+tello_drone.py
+droneDemo.py
+check.py
+check_zip.py
+title_yolo_results.py
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# --- Virtual environments ---
+venv/
+.venv/
+env/
+ENV/
+
+# --- Editor / OS ---
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

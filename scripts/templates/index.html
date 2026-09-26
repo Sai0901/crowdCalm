@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Crowd Calm | SVCE</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    :root {
+        --ink: #183247;
+        --muted: #6c7d89;
+        --paper: #f6f8f7;
+        --panel: #ffffff;
+        --line: #dce5e3;
+        --teal: #087f78;
+        --teal-soft: #e3f3f0;
+        --coral: #e87961;
+        --shadow: 0 14px 36px rgba(24, 50, 71, 0.07);
+    }
+    * { box-sizing: border-box; }
+    body {
+        background: var(--paper);
+        color: var(--ink);
+        font-family: 'Avenir Next', 'Trebuchet MS', sans-serif;
+        margin: 0;
+        min-height: 100vh;
+    }
+
+    .shell { max-width: 1440px; margin: 0 auto; padding: 28px 34px 48px; }
+    .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 30px; }
+    .brand { display: flex; align-items: center; }
+    .brand h1 { margin: 0; color: var(--ink); font-size: 26px; letter-spacing: 0; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .status { display: flex; align-items: center; gap: 9px; color: var(--teal); background: var(--teal-soft); border: 1px solid #c4e7e1; border-radius: 999px; padding: 9px 14px; font-size: 12px; font-weight: 700; }
+    .status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #28a879; box-shadow: 0 0 0 4px rgba(40, 168, 121, .13); }
+    .layout { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .sidebar {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 22px 20px;
+        box-shadow: var(--shadow);
+    }
+    .sidebar h3 {
+        color: var(--teal);
+        font-size: 12px;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        margin: 22px 0 11px;
+        border-top: 1px solid var(--line);
+        padding-top: 18px;
+    }
+    .sidebar h3:first-of-type { border-top: none; padding-top: 0; }
+    .metric-block { margin-bottom: 16px; }
+    .metric-block p { margin: 6px 0; font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
+    .metric-block .label { color: var(--muted); }
+
+    .main {
+        min-width: 0;
+    }
+    .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: var(--shadow);
+    }
+    .card h3 { margin: 0 0 5px; color: var(--ink); font-size: 17px; }
+    .card .hint { color: var(--muted); font-size: 12px; margin: 0 0 18px; }
+    input[type="file"] { color: var(--muted); margin-bottom: 10px; display: block; width: 100%; font-size: 12px; }
+    input[type="submit"], button {
+        background: var(--teal);
+        color: #ffffff;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 9px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-right: 8px;
+        font-family: inherit;
+    }
+    input[type="submit"]:hover, button:hover { background: #05655f; }
+    img { max-width: 100%; border-radius: 12px; margin-top: 10px; border: 1px solid var(--line); }
+    #liveStats { color: var(--muted); font-size: 12px; margin: 12px 0 6px; }
+    .option { color: var(--muted); font-size: 12px; line-height: 2; }
+    .main > .card:nth-child(1) { border-top: 4px solid var(--coral); }
+    .main > .card:nth-child(2) { border-top: 4px solid var(--teal); }
+    .main > .card:nth-child(3) { border-top: 4px solid #d5a648; }
+    #densityChart { max-width: 100%; }
+    @media (max-width: 820px) {
+        .shell { padding: 20px 16px 36px; }
+        .topbar { align-items: flex-start; flex-direction: column; margin-bottom: 22px; }
+        .layout { grid-template-columns: 1fr; }
+        .sidebar { order: 2; }
+        .main { order: 1; }
+        .card { padding: 20px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="shell">
+<header class="topbar">
+    <div class="brand">
+        <div><h1>Crowd Calm</h1><p>Smart campus safety dashboard · SVCE</p></div>
+    </div>
+    <div class="status">Monitoring ready</div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+
+    <h3>YOLOv8m — Person Detection</h3>
+    <div class="metric-block">
+        <p><span class="label">Precision:</span> <b>86.1%</b></p>
+        <p><span class="label">Recall:</span> <b>76.5%</b></p>
+        <p><span class="label">F1-Score:</span> <b>81.0%</b></p>
+        <p><span class="label">mAP@0.5:</span> <b>83.7%</b></p>
+        <p><span class="label">Inference speed:</span> <b>181.8 FPS</b></p>
+        <p style="color:var(--muted); font-size:11px; margin-top:8px;">Person detection model</p>
+    </div>
+
+    <h3>CNN-LSTM — Anomaly Detection</h3>
+    <div class="metric-block">
+        <p><span class="label">Accuracy:</span> <b>87.5%</b></p>
+        <p><span class="label">F1-Score:</span> <b>76.92%</b></p>
+        <p><span class="label">AUC-ROC:</span> <b>93.41%</b></p>
+        <p style="color:var(--muted); font-size:11px; margin-top:8px;">Behaviour analysis model</p>
+    </div>
+</div>
+    </aside>
+
+<div class="main">
+
+    <div class="card">
+        <h3>Image analysis</h3>
+        <p class="hint">Upload a campus image to check people count and crowd density.</p>
+        <form action="/upload_image" method="post" enctype="multipart/form-data">
+            <input type="file" name="image">
+            <input type="submit" value="Analyze Image">
+        </form>
+        <div id="imageResultArea"></div>
+    </div>
+
+    <div class="card">
+        <h3>Video analysis</h3>
+        <p class="hint">Review a recorded scene with live crowd and behaviour signals.</p>
+        <form action="/upload_video" method="post" enctype="multipart/form-data">
+            <input type="file" name="video">
+            <div style="margin: 10px 0;">
+                <label class="option"><input type="checkbox" name="show_boxes" checked> Show detection boxes</label><br>
+                <label class="option"><input type="checkbox" name="show_heatmap" checked> Show density heatmap</label>
+            </div>
+            <input type="submit" value="Analyze Video">
+        </form>
+
+        <div id="videoResultArea"></div>
+
+        <div id="alertBanner" style="display:none; background:#f85149; color:white; padding:10px 14px; border-radius:6px; margin:12px 0; font-weight:bold;"></div>
+
+        <h3 style="margin-top:16px; font-size:15px;">People Detected Over Time</h3>
+        <p style="color:#8b949e; font-size:12px; margin:0 0 8px;">Line colour reflects current risk level — green (Low), amber (Medium), red (High)</p>
+        <p id="liveStats">Waiting for data...</p>
+        <button type="button" onclick="playAlertSound()">Enable / Test Alarm</button>
+        <p id="alarmStatus" role="status">Click Enable / Test Alarm to check sound before monitoring.</p>
+        <canvas id="densityChart" width="700" height="220"></canvas>
+    </div>
+
+    <div class="card">
+        <h3>Live webcam</h3>
+        <p class="hint">Use your connected camera for a live campus view.</p>
+        <div>
+            <button onclick="startCamera()">▶ Open Camera</button>
+            <button onclick="stopCamera()">⏹ Stop Camera</button>
+        </div>
+        <img id="webcamFeed" width="720" style="margin-top:10px; display:none;">
+    </div>
+
+</div>
+    </div>
+
+<script>
+function startCamera() {
+    const img = document.getElementById('webcamFeed');
+    img.src = "/video_feed";
+    img.style.display = "block";
+}
+function stopCamera() {
+    const img = document.getElementById('webcamFeed');
+    img.src = "";
+    img.style.display = "none";
+}
+
+
+async function pauseVideo() {
+    await fetch('/video_control/pause', { method: 'POST' });
+}
+async function resumeVideo() {
+    await fetch('/video_control/resume', { method: 'POST' });
+}
+function stopVideo() {
+    const img = document.getElementById('videoFeed');
+    img.src = "";
+    img.style.display = "none";
+}
+
+const alertAudio = new Audio("/static/alert.mp3");
+
+async function playAlertSound() {
+    alertAudio.currentTime = 0;
+    try {
+        await alertAudio.play();
+        lastSoundTime = Date.now();
+        document.getElementById('alarmStatus').textContent = 'Alarm sound enabled. Check your device volume if you cannot hear it.';
+    } catch (err) {
+        document.getElementById('alarmStatus').textContent = 'Sound could not play. Click Enable / Test Alarm and check browser sound permissions.';
+        console.error('Alert sound failed:', err);
+    }
+}
+
+// Video upload now happens via fetch so we can inject the result
+// into videoResultArea without a full page reload
+document.querySelector('form[action="/upload_video"]').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const res = await fetch('/upload_video', { method: 'POST', body: formData });
+    const html = await res.text();
+    document.getElementById('videoResultArea').innerHTML = html;
+});
+
+document.querySelector('form[action="/upload_image"]').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const res = await fetch('/upload_image', { method: 'POST', body: formData });
+    if (!res.ok) {
+        document.getElementById('imageResultArea').textContent = 'Could not analyze the image. Please choose a valid image file.';
+        return;
+    }
+    const blob = await res.blob();
+    const imageUrl = URL.createObjectURL(blob);
+    document.getElementById('imageResultArea').innerHTML =
+        `<img src="${imageUrl}" width="720">`;
+    await updateStats();
+});
+
+const riskColors = { "Low": "#3fb950", "Medium": "#d29922", "High": "#f85149" };
+let riskHistory = [];
+
+const ctx = document.getElementById('densityChart').getContext('2d');
+const densityChart = typeof Chart === 'undefined' ? null : new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: [],
+        datasets: [{
+            label: 'People Detected',
+            data: [],
+            borderColor: '#22d3ee',
+            backgroundColor: 'rgba(34, 211, 238, 0.1)',
+            tension: 0.3,
+            fill: true,
+            segment: {
+                borderColor: ctx => riskColors[riskHistory[ctx.p1DataIndex]] || '#22d3ee'
+            },
+            pointBackgroundColor: ctx => riskColors[riskHistory[ctx.dataIndex]] || '#22d3ee'
+        }]
+    },
+    options: {
+        scales: {
+            y: { beginAtZero: true, ticks: { color: '#8b949e' } },
+            x: { ticks: { color: '#8b949e' } }
+        },
+        plugins: { legend: { labels: { color: '#e6edf3' } } }
+    }
+});
+
+let previousRisk = "Low";
+let lastSoundTime = 0;
+const SOUND_COOLDOWN_MS = 20000;
+
+async function updateStats() {
+    const res = await fetch('/api/stats');
+    const data = await res.json();
+
+    const now = Date.now();
+    if (data.current.risk === "High" && (now - lastSoundTime > SOUND_COOLDOWN_MS)) {
+        await playAlertSound();
+    }
+    previousRisk = data.current.risk;
+
+    const liveStatsEl = document.getElementById('liveStats');
+    liveStatsEl.innerText =
+        `Count: ${data.current.count}  Density: ${data.current.density}  Behaviour: ${data.current.anomaly}  Risk: ${data.current.risk}`;
+
+    const riskColors = { "Low": "#3fb950", "Medium": "#d29922", "High": "#f85149" };
+    liveStatsEl.style.color = riskColors[data.current.risk] || "#8b949e";
+
+    const banner = document.getElementById('alertBanner');
+    if (data.current.risk === "High") {
+        banner.style.display = "block";
+        banner.innerText = `⚠ HIGH RISK — ${data.current.count} people detected, behaviour: ${data.current.anomaly}`;
+    } else {
+        banner.style.display = "none";
+    }
+
+    if (!densityChart) return;
+    densityChart.data.labels = data.history.map(h => h.time);
+    densityChart.data.datasets[0].data = data.history.map(h => h.count);
+    riskHistory = data.history.map(h => h.risk);
+    densityChart.update();
+}
+setInterval(updateStats, 1500);
+</script>
+</body>
+</html>
