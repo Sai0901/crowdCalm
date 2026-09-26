@@ -62,19 +62,6 @@ The model performs binary classification only. It labels a clip as normal or ano
 | Streaming | MJPEG |
 | Alerts | Telegram Bot API |
 
----
-
-## Hardware Used
-
-All training and testing was done locally.
-
-| Component | Specification |
-|---|---|
-| Laptop | Lenovo 83LY |
-| CPU | Intel Core i7-14700HX |
-| RAM | 32GB |
-| GPU | NVIDIA RTX 5060 Laptop GPU (8GB VRAM) |
-| OS | Windows 11 Home 64-bit |
 
 ---
 
